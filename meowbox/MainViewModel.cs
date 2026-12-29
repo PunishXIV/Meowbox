@@ -97,21 +97,26 @@ public partial class MainViewModel : ObservableObject
         }
 
         var account = Accounts.FirstOrDefault(a => a.Id == inst.AccountId);
+        var withoutFocus = Settings.LoginWithoutFocus;
         try
         {
-            var pid = await Task.Run(() => Launcher.Launch(env));
+            var pid = await Task.Run(() => Launcher.Launch(env, withoutFocus));
             Status = $"Launched {inst.Name} (pid {pid})";
 
             if(account is null || string.IsNullOrWhiteSpace(account.Username)) return;
 
             Status = $"{inst.Name}: signing in as {account.Username}";
             var timeout = TimeSpan.FromSeconds(Math.Max(1, Settings.LoginTimeoutSeconds));
-            var failure = await Task.Run(() => Launcher.SignIn(pid, account.Username, account.Password, account.TotpSecret, timeout));
+            var failure = await Task.Run(() => Launcher.SignIn(pid, account.Username, account.Password, account.TotpSecret, withoutFocus, timeout));
             Status = failure is null ? $"{inst.Name}: signed in" : $"{inst.Name}: {failure}";
         }
         catch(Exception ex)
         {
             Status = $"{inst.Name}: {ex.Message}";
+        }
+        finally
+        {
+            if(withoutFocus) ForegroundLock.Release();
         }
     }
     

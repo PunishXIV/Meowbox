@@ -43,4 +43,5 @@ public partial class Settings : ObservableObject
 {
     [ObservableProperty] private int _loginTimeoutSeconds = 30;
     [ObservableProperty] private int _launchDelaySeconds = 3;
+    [ObservableProperty] private bool _loginWithoutFocus;
 }
