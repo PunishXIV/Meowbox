@@ -31,6 +31,11 @@ public partial class MainWindow : Window
         }
     }
 
+    private void EditInstance(object? sender, RoutedEventArgs e)
+    {
+        if(sender is Button { DataContext: Instance instance }) new InstanceWindow { DataContext = instance }.ShowDialog(this);
+    }
+
     private void RemoveInstances(object? sender, RoutedEventArgs e) =>
         ConfirmRemove("instances", vm => vm.CheckedInstanceCount, vm => vm.RemoveCheckedInstances());
 

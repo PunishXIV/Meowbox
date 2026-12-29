@@ -64,6 +64,13 @@
               <DataGridTemplateColumn Width="90">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="l:Instance">
+                    <Button Margin="2" Content="Options" Click="EditInstance" />
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+              <DataGridTemplateColumn Width="90">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate x:DataType="l:Instance">
                     <Button Margin="2" Content="Launch"
                             Command="{Binding $parent[Window].((l:MainViewModel)DataContext).LaunchCommand}"
                             CommandParameter="{Binding}" />
@@ -184,6 +191,11 @@
                          Increment="1" FormatString="0" Value="{Binding Settings.LaunchDelaySeconds}" />
           <TextBlock TextWrapping="Wrap" MaxWidth="560" Opacity="0.7"
                      Text="Extra pause between clients in Launch selected. This is on top of waiting for each sign-in to finish, not instead of it, so 0 still means one client at a time." />
+
+          <CheckBox Content="Sign in without taking focus" FontWeight="SemiBold" Margin="0,12,0,0"
+                    IsChecked="{Binding Settings.LoginWithoutFocus}" />
+          <TextBlock TextWrapping="Wrap" MaxWidth="560" Opacity="0.7"
+                     Text="Fills the launcher in the background so you can keep using another window. Clicking around while a launcher is still opening can let it pop to the front, but sign-in carries on either way." />
         </StackPanel>
       </TabItem>
 

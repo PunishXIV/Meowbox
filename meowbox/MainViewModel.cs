@@ -97,24 +97,44 @@ public partial class MainViewModel : ObservableObject
         }
 
         var account = Accounts.FirstOrDefault(a => a.Id == inst.AccountId);
+        var withoutFocus = Settings.LoginWithoutFocus;
         try
         {
-            var pid = await Task.Run(() => Launcher.Launch(env));
+            var pid = await Task.Run(() => Launcher.Launch(env, withoutFocus, inst.DisableReShade));
             Status = $"Launched {inst.Name} (pid {pid})";
+            if(inst.PositionWindow) _ = PositionGameWindow(inst, pid);
 
             if(account is null || string.IsNullOrWhiteSpace(account.Username)) return;
 
             Status = $"{inst.Name}: signing in as {account.Username}";
             var timeout = TimeSpan.FromSeconds(Math.Max(1, Settings.LoginTimeoutSeconds));
-            var failure = await Task.Run(() => Launcher.SignIn(pid, account.Username, account.Password, account.TotpSecret, timeout));
+            var failure = await Task.Run(() => Launcher.SignIn(pid, account.Username, account.Password, account.TotpSecret, withoutFocus, timeout));
             Status = failure is null ? $"{inst.Name}: signed in" : $"{inst.Name}: {failure}";
         }
         catch(Exception ex)
         {
             Status = $"{inst.Name}: {ex.Message}";
         }
+        finally
+        {
+            if(withoutFocus) ForegroundLock.Release();
+        }
     }
     
+    private async Task PositionGameWindow(Instance inst, uint launcherPid)
+    {
+        try
+        {
+            await Task.Run(() =>
+            {
+                using var launched = new LaunchedProcesses(launcherPid);
+                if(launched.WaitForGame() is { } gamePid && GameWindow.WaitForWindow(gamePid) is { } window)
+                    GameWindow.Place(window, inst.WindowLeft, inst.WindowTop, inst.WindowWidth, inst.WindowHeight);
+            });
+        }
+        catch(Exception ex) { Status = $"{inst.Name}: could not position the window ({ex.Message})"; }
+    }
+
     [RelayCommand(CanExecute = nameof(CanLaunchSelected))]
     private async Task LaunchSelected()
     {
