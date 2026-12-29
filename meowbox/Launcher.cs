@@ -4,7 +4,7 @@ namespace meowbox;
 
 public static class Launcher
 {
-    public static uint Launch(Env env, bool withoutFocus)
+    public static uint Launch(Env env, bool withoutFocus, bool disableReShade)
     {
         if(string.IsNullOrWhiteSpace(env.RoamingPath)) throw new InvalidOperationException("Environment has no roaming path.");
         Directory.CreateDirectory(env.RoamingPath);
@@ -16,7 +16,8 @@ public static class Launcher
         if(withoutFocus) ForegroundLock.Acquire();
 
         // --noautologin guarantees the login form appears for us to fill.
-        return UnelevatedProcess.Start(exe, dir, ["--roamingPath", env.RoamingPath, "--noautologin"]);
+        return UnelevatedProcess.Start(exe, dir, ["--roamingPath", env.RoamingPath, "--noautologin"],
+            disableReShade ? [ReShade.CreateDisablingEnvironmentVariable()] : []);
     }
     
     public static string? SignIn(uint pid, string username, string password, string totpSecret, bool withoutFocus, TimeSpan timeout)

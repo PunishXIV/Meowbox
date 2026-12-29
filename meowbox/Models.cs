@@ -36,6 +36,12 @@ public partial class Instance : ObservableObject
     [ObservableProperty] private string _name = "New instance";
     [ObservableProperty] private Guid _accountId;
     [ObservableProperty] private Guid _envId;
+    [ObservableProperty] private bool _positionWindow;
+    [ObservableProperty] private int _windowLeft;
+    [ObservableProperty] private int _windowTop;
+    [ObservableProperty] private int _windowWidth = 1280;
+    [ObservableProperty] private int _windowHeight = 720;
+    [ObservableProperty] private bool _disableReShade;
     [ObservableProperty][property: JsonIgnore] private bool _selected;
 }
 

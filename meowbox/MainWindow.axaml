@@ -64,6 +64,13 @@
               <DataGridTemplateColumn Width="90">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="l:Instance">
+                    <Button Margin="2" Content="Options" Click="EditInstance" />
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+              <DataGridTemplateColumn Width="90">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate x:DataType="l:Instance">
                     <Button Margin="2" Content="Launch"
                             Command="{Binding $parent[Window].((l:MainViewModel)DataContext).LaunchCommand}"
                             CommandParameter="{Binding}" />

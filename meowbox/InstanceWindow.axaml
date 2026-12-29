@@ -1,0 +1,31 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:meowbox"
+        x:Class="meowbox.InstanceWindow"
+        x:DataType="l:Instance"
+        Icon="avares://meowbox/icon.ico"
+        Title="{Binding Name}"
+        Width="400" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner">
+
+  <StackPanel Margin="16" Spacing="10">
+    <CheckBox Content="Position the game window" FontWeight="SemiBold" IsChecked="{Binding PositionWindow}" />
+    <Grid ColumnDefinitions="Auto,*,Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="8"
+          IsEnabled="{Binding PositionWindow}">
+      <TextBlock Text="Left" VerticalAlignment="Center" />
+      <NumericUpDown Grid.Column="1" Minimum="-32768" Maximum="32767" FormatString="0" Value="{Binding WindowLeft}" />
+      <TextBlock Grid.Column="2" Text="Top" VerticalAlignment="Center" />
+      <NumericUpDown Grid.Column="3" Minimum="-32768" Maximum="32767" FormatString="0" Value="{Binding WindowTop}" />
+      <TextBlock Grid.Row="1" Text="Width" VerticalAlignment="Center" />
+      <NumericUpDown Grid.Row="1" Grid.Column="1" Minimum="1" Maximum="32767" FormatString="0" Value="{Binding WindowWidth}" />
+      <TextBlock Grid.Row="1" Grid.Column="2" Text="Height" VerticalAlignment="Center" />
+      <NumericUpDown Grid.Row="1" Grid.Column="3" Minimum="1" Maximum="32767" FormatString="0" Value="{Binding WindowHeight}" />
+    </Grid>
+    <TextBlock TextWrapping="Wrap" Opacity="0.7"
+               Text="In screen pixels, borders included. 0, 0 is the top left of your main monitor; monitors left of or above it use negative numbers. The game needs to be in windowed mode." />
+
+    <CheckBox Content="Disable ReShade" FontWeight="SemiBold" Margin="0,12,0,0" IsChecked="{Binding DisableReShade}" />
+    <TextBlock TextWrapping="Wrap" Opacity="0.7"
+               Text="Starts this client with no ReShade effects, presets, add-ons or hotkeys. Your ReShade install and other instances are left alone." />
+  </StackPanel>
+</Window>

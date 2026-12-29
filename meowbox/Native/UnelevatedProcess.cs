@@ -6,7 +6,7 @@ namespace meowbox.Native;
 
 public static class UnelevatedProcess
 {
-    public static uint Start(string executablePath, string currentDirectory, IEnumerable<string>? arguments = null)
+    public static uint Start(string executablePath, string currentDirectory, IEnumerable<string>? arguments = null, IReadOnlyList<string>? extraEnvironment = null)
     {
         if(!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException();
 
@@ -16,6 +16,7 @@ public static class UnelevatedProcess
         var processToken = IntPtr.Zero;
         var userToken = IntPtr.Zero;
         var environment = IntPtr.Zero;
+        var extendedEnvironment = IntPtr.Zero;
 
         try
         {
@@ -51,6 +52,12 @@ public static class UnelevatedProcess
                 environment = IntPtr.Zero;
             }
 
+            if(extraEnvironment is { Count: > 0 })
+            {
+                if(environment == IntPtr.Zero) throw new InvalidOperationException("Could not read the user's environment.");
+                extendedEnvironment = ExtendEnvironmentBlock(environment, extraEnvironment);
+            }
+
             STARTUPINFO startupInfo = new()
             {
                 cb = Marshal.SizeOf<STARTUPINFO>()
@@ -58,7 +65,7 @@ public static class UnelevatedProcess
 
             var creationFlags = CREATE_UNICODE_ENVIRONMENT;
 
-            if(!CreateProcessWithTokenW(userToken, LogonFlags.WithProfile, null, commandLine, creationFlags, environment, currentDirectory, ref startupInfo, out PROCESS_INFORMATION processInfo))
+            if(!CreateProcessWithTokenW(userToken, LogonFlags.WithProfile, null, commandLine, creationFlags, extendedEnvironment != IntPtr.Zero ? extendedEnvironment : environment, currentDirectory, ref startupInfo, out PROCESS_INFORMATION processInfo))
             {
                 throw new Win32Exception(Marshal.GetLastWin32Error());
             }
@@ -75,11 +82,26 @@ public static class UnelevatedProcess
         }
         finally
         {
+            Marshal.FreeHGlobal(extendedEnvironment);
             if(environment != IntPtr.Zero) DestroyEnvironmentBlock(environment);
             if(userToken != IntPtr.Zero) CloseHandle(userToken);
             if(processToken != IntPtr.Zero) CloseHandle(processToken);
             explorer.Dispose();
         }
+    }
+
+    private static IntPtr ExtendEnvironmentBlock(IntPtr block, IEnumerable<string> extraEntries)
+    {
+        var entries = new List<string>(extraEntries);
+        while(Marshal.PtrToStringUni(block) is { Length: > 0 } entry)
+        {
+            entries.Add(entry);
+            block += (entry.Length + 1) * sizeof(char);
+        }
+
+        // Windows expects the block sorted by name and ended by an empty string.
+        entries.Sort(StringComparer.OrdinalIgnoreCase);
+        return Marshal.StringToHGlobalUni(string.Join('\0', entries) + "\0\0");
     }
 
     private static string BuildCommandLine(string executablePath, IEnumerable<string> arguments)
